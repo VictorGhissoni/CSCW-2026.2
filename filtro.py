@@ -21,22 +21,26 @@ class Logger:
 
 sys.stdout = sys.stderr = Logger("filtro.log")
 
-def log_regras_filtragem(df_bruto, df_aprovados, llm_re, biz_re):
+def log_regras_filtragem(df_bruto, df_aprovados, llm_re, biz_re, neg_re, qtd_barrados_neg):
     llm_termos = [t.strip() for t in llm_re.pattern.split("|")]
     biz_termos = [t.strip() for t in biz_re.pattern.split("|")]
+    neg_termos = [t.strip() for t in neg_re.pattern.split("|")]
 
     print("=" * 70)
     print("[LOG DE FILTRAGEM - CRITÉRIOS E KEYWORDS APLICADOS]")
     print(f"1. Escopo textual      : Concatenação de 'title' + 'selftext' (normalizados sem quebras de linha)")
     print(f"2. Limpeza estrutural  : Exclusão de selftext vazio, '[removed]', '[deleted]', author == 'AutoModerator' e len(texto) < 300 chars")
-    print(f"3. Lógica booleana     : (Corresponde a >= 1 termo LLM) AND (Corresponde a >= 1 termo BIZ)")
+    print(f"3. Lógica booleana     : (>= 1 termo LLM) AND (>= 1 termo BIZ) AND (0 termos NEGATIVOS)")
     print(f"4. Regex LLM (case-ins., exceto 'AI' estrito):")
     print(f"   Padrão : {llm_re.pattern}")
     print(f"   Termos : {', '.join(llm_termos)}")
     print(f"5. Regex BIZ (case-insensitive):")
     print(f"   Padrão : {biz_re.pattern}")
     print(f"   Termos : {', '.join(biz_termos)}")
-    print(f"6. Funil desta rodada  : {len(df_bruto)} brutos -> {len(df_aprovados)} aprovados")
+    print(f"6. Regex NEGATIVO (case-insensitive):")
+    print(f"   Padrão : {neg_re.pattern}")
+    print(f"   Termos : {', '.join(neg_termos)}")
+    print(f"7. Funil desta rodada  : {len(df_bruto)} brutos -> {len(df_aprovados)} aprovados (barrados pelo filtro negativo: {qtd_barrados_neg})")
 
     if not df_aprovados.empty:
         # Mostra quais termos específicos mais apareceram nos posts aprovados
@@ -58,6 +62,10 @@ LLM = re.compile(r"chat\s?gpt|\bgpt|openai|claude|gemini|copilot|\bllm|(?-i:\bAI
 BIZ = re.compile(
     r"business plan|startup|start-up|pricing|entrepreneur|my business|side hustle"
     r"|go-to-market|market research|competitor|empreend|negócio",
+    re.I
+)
+NEG = re.compile(
+    r"\bai[\s-]+(?:saas|powered|tools?|apps?|platforms?|startups?)\b",
     re.I
 )
 
@@ -121,9 +129,13 @@ bad = (
     | (df["author"] == "AutoModerator")
 )
 
-df_filt = df[~bad & df["text"].str.contains(LLM) & df["text"].str.contains(BIZ)].copy()
+positivos = ~bad & df["text"].str.contains(LLM) & df["text"].str.contains(BIZ)
+negativos = df["text"].str.contains(NEG)
+qtd_barrados_neg = int((positivos & negativos).sum())
 
-log_regras_filtragem(df, df_filt, LLM, BIZ)
+df_filt = df[positivos & ~negativos].copy()
+
+log_regras_filtragem(df, df_filt, LLM, BIZ, NEG, qtd_barrados_neg)
 
 if not df_filt.empty:
     df_filt["author_hash"] = df_filt["author"].map(
