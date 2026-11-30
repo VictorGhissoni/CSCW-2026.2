@@ -2,7 +2,7 @@
 !candidatos.csv
 *.parquet
 .venv/
- __pycache__/
+__pycache__/
 raw/Entrepreneur.jsonl
 raw/smallbusiness.jsonl
 raw/startups.jsonl

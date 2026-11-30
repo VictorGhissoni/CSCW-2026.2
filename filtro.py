@@ -6,6 +6,14 @@ import os
 import datetime as dt
 import pandas as pd
 import sys
+from regras_filtro import (
+    DEFAULT_BIZ_PATTERN,
+    DEFAULT_CONSELHO_PATTERN,
+    DEFAULT_LLM_PATTERN,
+    DEFAULT_MIN_CHARS,
+    DEFAULT_NEG_PATTERN,
+    DEFAULT_STRICT_AI,
+)
 
 class Logger:
     def __init__(self, filename):
@@ -30,7 +38,7 @@ def log_regras_filtragem(df_bruto, df_aprovados, llm_re, biz_re, neg_re, conselh
     print("=" * 70)
     print("[LOG DE FILTRAGEM - CRITÉRIOS E KEYWORDS APLICADOS]")
     print(f"1. Escopo textual      : Concatenação de 'title' + 'selftext' (normalizados sem quebras de linha)")
-    print(f"2. Limpeza estrutural  : Exclusão de selftext vazio, '[removed]', '[deleted]', author == 'AutoModerator' e len(texto) < 300 chars")
+    print(f"2. Limpeza estrutural  : Exclusão de selftext vazio, '[removed]', '[deleted]', author == 'AutoModerator' e len(texto) < {MIN_CHARS} chars")
     print(f"3. Lógica booleana     : (>= 1 termo LLM) AND (>= 1 termo BIZ) AND (>= 1 termo CONSELHO) AND (0 termos NEGATIVOS)")
     print(f"4. Regex LLM (case-ins., exceto 'AI' estrito):")
     print(f"   Padrão : {llm_re.pattern}")
@@ -64,24 +72,14 @@ KEEP_COLS = [
     "title", "selftext", "score", "num_comments", "permalink", "url"
 ]
 
-LLM = re.compile(r"chat\s?gpt|\bgpt|openai|claude|gemini|\bllm|(?-i:\bAI\b)", re.I)
-
-#BIZ = re.compile(
-#    r"my business|small business|solo\s?founder|solopreneur|side hustle|bootstrapp|startup|start-up|"
-#    r"|early[\s-]stage|business idea|business plan|entrepreneur|pricing|empreend|negócio|go-to-market|market research|competitor",
-#    re.I
-#)
-
-BIZ = re.compile(r"business plan|startup|start-up|entrepreneur|my business|side hustle|go-to-market|market research|competitor|empreend|negócio", re.I)
-
-CONSELHO = re.compile(
-    r"\b(?:ask(?:ed|ing)?|prompt(?:ed|ing)?|use[ds]?|using|consult(?:ed|ing)?|talk(?:ed|ing)?\s+to|chat(?:ted|ting)?\s+with)"
-    r".{0,40}\b(?:chat\s?gpt|gpt|claude|gemini|llm|ai)\b"
-    r"|\b(?:advice|advisor|adviser|mentor|co-?founder|consultant|sounding board|second opinion|brainstorm(?:ing)?|feedback|validat(?:e|ing|ion))\b",
-    re.I
+LLM = re.compile(
+    f"{DEFAULT_LLM_PATTERN}|(?-i:\\bAI\\b)" if DEFAULT_STRICT_AI else DEFAULT_LLM_PATTERN,
+    re.I,
 )
-
-NEG = re.compile(r"\bour ai\b|\b(?:ai|chat\s?gpt|gpt|claude|gemini|llm)[\s-]+(?:saas|powered|tools?|apps?|platforms?|startups?|company|Softwares?|system|expert|products?|newsletter|driven|solutions?)\b|\bTTS[\s-]+ai\b|\bsell(?:ing)?[\s-]+ai[\s-]+generated\b|coding", re.I)
+BIZ = re.compile(DEFAULT_BIZ_PATTERN, re.I)
+CONSELHO = re.compile(DEFAULT_CONSELHO_PATTERN, re.I)
+NEG = re.compile(DEFAULT_NEG_PATTERN, re.I)
+MIN_CHARS = DEFAULT_MIN_CHARS
 
 
 if os.path.exists(STATE_FILE):
@@ -140,7 +138,7 @@ df["text"] = df["title"] + " " + df["selftext"]
 
 bad = (
     df["selftext"].isin(["[removed]", "[deleted]", ""])
-    | (df["text"].str.len() < 300)
+    | (df["text"].str.len() < MIN_CHARS)
     | (df["author"] == "AutoModerator")
 )
 

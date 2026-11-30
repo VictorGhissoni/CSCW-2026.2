@@ -217,3 +217,42 @@ smallbusiness       188
 Business_Ideas       68
 empreendedorismo      6
 Name: count, dtype: int64
+Business_Ideas.jsonl: lidos +21055 novos posts brutos (offset: 75,155,008 bytes)
+ChatGPT.jsonl: lidos +304823 novos posts brutos (offset: 1,340,406,913 bytes)
+Entrepreneur.jsonl: lidos +151442 novos posts brutos (offset: 520,157,602 bytes)
+empreendedorismo.jsonl: lidos +3493 novos posts brutos (offset: 13,167,206 bytes)
+smallbusiness.jsonl: lidos +92669 novos posts brutos (offset: 315,042,606 bytes)
+startups.jsonl: lidos +57737 novos posts brutos (offset: 183,698,365 bytes)
+======================================================================
+[LOG DE FILTRAGEM - CRITÉRIOS E KEYWORDS APLICADOS]
+1. Escopo textual      : Concatenação de 'title' + 'selftext' (normalizados sem quebras de linha)
+2. Limpeza estrutural  : Exclusão de selftext vazio, '[removed]', '[deleted]', author == 'AutoModerator' e len(texto) < 300 chars
+3. Lógica booleana     : (>= 1 termo LLM) AND (>= 1 termo BIZ) AND (>= 1 termo CONSELHO) AND (0 termos NEGATIVOS)
+4. Regex LLM (case-ins., exceto 'AI' estrito):
+   Padrão : chat\s?gpt|\bgpt|openai|claude|gemini|\bllm|(?-i:\bAI\b)
+   Termos : chat\s?gpt, \bgpt, openai, claude, gemini, \bllm, (?-i:\bAI\b)
+5. Regex BIZ (case-insensitive):
+   Padrão : business plan|startup|start-up|go-to-market|entrepreneur|my business|side hustle|empreend|negócio|market research|competitor
+   Termos : business plan, startup, start-up, go-to-market, entrepreneur, my business, side hustle, empreend, negócio, market research, competitor
+5. Regex CONSELHO (case-insensitive):
+   Padrão : \b(?:ask(?:ed|ing)?|prompt(?:ed|ing)?|use[ds]?|using|consult(?:ed|ing)?|talk(?:ed|ing)?\s+to|chat(?:ted|ting)?\s+with).{0,40}\b(?:chat\s?gpt|gpt|claude|gemini|llm|ai)\b|\b(?:advice|advisor|adviser|mentor|co-?founder|consultant)\b|\b(?:sounding board|second opinion|brainstorm(?:ing)?|feedback|validat(?:e|ing|ion)|roleplay|persona)\b
+   Termos : \b(?:ask(?:ed, ing)?, prompt(?:ed, ing)?, use[ds]?, using, consult(?:ed, ing)?, talk(?:ed, ing)?\s+to, chat(?:ted, ting)?\s+with).{0,40}\b(?:chat\s?gpt, gpt, claude, gemini, llm, ai)\b, \b(?:advice, advisor, adviser, mentor, co-?founder, consultant)\b, \b(?:sounding board, second opinion, brainstorm(?:ing)?, feedback, validat(?:e, ing, ion), roleplay, persona)\b
+6. Regex NEGATIVO (case-insensitive):
+   Padrão : \bour ai\b|\b(?:ai|chat\s?gpt|gpt|claude|gemini|llm)[\s-]+(?:saas|powered|tools?|apps?|platforms?|startups?|compan(?:y|ies)|softwares?|systems?|experts?|products?|newsletters?|driven|solutions?|chatbots?|coach(?:ing|es)?|companions?)\b|\bmicro[\s-]?saas\b|\bTTS[\s-]+ai\b|\bsell(?:ing)?[\s-]+ai[\s-]+generated\b|\b(?:seeking|looking for|need(?:ing)?|hiring|searching for|recruiting|in search of)\b.{0,50}\b(?:co-?founder|developer|dev|programmer|engineer|cto|partner|advisor|adviser|mentor|consultant)\b|\b(?:dev|developer|engineer|co-?founder)\s+with\s+(?:ai|no-?code)\b|\bi\s+(?:was|am|'m)\s+(?:an?\s+)?(?:advisor|adviser|consultant|mentor)\b|\bcoding\b|\bai(?:\s*/\s*|\s+and\s+)ml\b|\b(?:iot|blockchain|web3|nft|metaverse|smart\s+cit(?:y|ies)|predictive\s+analytics|supply\s+chain\s+tracking|machine\s+learning|deep\s+learning|computer\s+vision|big\s+data)\b|\b(?:do you guys|would you be willing|would you mind taking a look|would you be interested in|curious to hear your thoughts)\b|\b(?:came up with the idea of|idea of creating)\b|\b(?:write a reddit post|new chat\s+model)\b
+   Termos : \bour ai\b, \b(?:ai, chat\s?gpt, gpt, claude, gemini, llm)[\s-]+(?:saas, powered, tools?, apps?, platforms?, startups?, compan(?:y, ies), softwares?, systems?, experts?, products?, newsletters?, driven, solutions?, chatbots?, coach(?:ing, es)?, companions?)\b, \bmicro[\s-]?saas\b, \bTTS[\s-]+ai\b, \bsell(?:ing)?[\s-]+ai[\s-]+generated\b, \b(?:seeking, looking for, need(?:ing)?, hiring, searching for, recruiting, in search of)\b.{0,50}\b(?:co-?founder, developer, dev, programmer, engineer, cto, partner, advisor, adviser, mentor, consultant)\b, \b(?:dev, developer, engineer, co-?founder)\s+with\s+(?:ai, no-?code)\b, \bi\s+(?:was, am, 'm)\s+(?:an?\s+)?(?:advisor, adviser, consultant, mentor)\b, \bcoding\b, \bai(?:\s*/\s*, \s+and\s+)ml\b, \b(?:iot, blockchain, web3, nft, metaverse, smart\s+cit(?:y, ies), predictive\s+analytics, supply\s+chain\s+tracking, machine\s+learning, deep\s+learning, computer\s+vision, big\s+data)\b, \b(?:do you guys, would you be willing, would you mind taking a look, would you be interested in, curious to hear your thoughts)\b, \b(?:came up with the idea of, idea of creating)\b, \b(?:write a reddit post, new chat\s+model)\b
+7. Funil desta rodada  : 631219 brutos -> 1578 aprovados (barrados pelo filtro negativo: 1697)
+   Top matches LLM     : {'ai': 2481, 'chatgpt': 1512, 'gpt': 694, 'openai': 395, 'llm': 157, 'chat gpt': 102, 'claude': 71, 'gemini': 55}
+   Top matches BIZ     : {'startup': 1479, 'entrepreneur': 836, 'competitor': 407, 'my business': 361, 'business plan': 116, 'market research': 104, 'side hustle': 77, 'start-up': 35}
+   Top matches CONSELHO     : {'feedback': 716, 'advice': 567, 'co-founder': 158, 'using ai': 129, 'validate': 104, 'use ai': 97, 'using chatgpt': 91, 'use chatgpt': 85}
+======================================================================
+
+Novos candidatos adicionados nesta rodada: 1578
+Total acumulado em candidatos.csv: 1578
+subreddit
+Entrepreneur        643
+ChatGPT             394
+startups            327
+smallbusiness       164
+Business_Ideas       44
+empreendedorismo      6
+Name: count, dtype: int64

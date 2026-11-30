@@ -1,6 +1,14 @@
 import json
 import os
 import pandas as pd
+from regras_filtro import (
+    DEFAULT_BIZ_PATTERN,
+    DEFAULT_CONSELHO_PATTERN,
+    DEFAULT_LLM_PATTERN,
+    DEFAULT_MIN_CHARS,
+    DEFAULT_NEG_PATTERN,
+    DEFAULT_STRICT_AI,
+)
 
 # Lê para_codificar.csv se existir, senão usa candidatos.csv
 CSV_PATH = (
@@ -8,20 +16,6 @@ CSV_PATH = (
 )
 df = pd.read_csv(CSV_PATH).fillna("")
 
-# Padrões iniciais sincronizados com o filtro.py
-DEFAULT_LLM_PATTERN = r"chat\s?gpt|\bgpt|openai|claude|gemini|\bllm"
-DEFAULT_STRICT_AI = True  # equivale a (?-i:\bAI\b)
-DEFAULT_BIZ_PATTERN = (
-    r"business plan|startup|start-up|pricing|entrepreneur|my business|side hustle"
-    r"|go-to-market|market research|competitor|empreend|negócio"
-)
-DEFAULT_CONSELHO_PATTERN = (
-    r"\b(?:ask(?:ed|ing)?|prompt(?:ed|ing)?|use[ds]?|using|consult(?:ed|ing)?|talk(?:ed|ing)?\s+to|chat(?:ted|ting)?\s+with)"
-    r".{0,40}\b(?:chat\s?gpt|gpt|claude|gemini|llm|ai)\b"
-    r"|\b(?:advice|advisor|adviser|mentor|co-?founder|consultant|sounding board|second opinion|brainstorm(?:ing)?|feedback|validat(?:e|ing|ion)|roleplay|persona)\b"
-)
-DEFAULT_NEG_PATTERN = r"\bour ai\b|\b(?:ai|chat\s?gpt|gpt|claude|gemini|llm)[\s-]+(?:saas|powered|tools?|apps?|platforms?|startups?|company|Softwares?|system|expert|products?|newsletter|driven|solutions?)\b|\bTTS[\s-]+ai\b|\bsell(?:ing)?[\s-]+ai[\s-]+generated\b|coding"
-DEFAULT_MIN_CHARS = 300
 
 records = []
 initial_tags = {}
@@ -282,7 +276,7 @@ html_template = f"""<!DOCTYPE html>
           <span>3. Regex NEGATIVA — Excluir posts que contenham (case-insensitive)</span>
           <span style="font-weight:400; color:#991b1b;">Deixe vazio para desativar</span>
         </label>
-        <input type="text" id="negRegexInput" placeholder="Ex: \bai[\s-]+(?:saas|tools?)\b|check out my|waitlist" oninput="onFilterInput()">
+        <input type="text" id="negRegexInput" placeholder="Ex: \\bai[\\s-]+(?:saas|tools?)\b|check out my|waitlist" oninput="onFilterInput()">
       </div>
 
       <div class="filter-inline">
@@ -419,7 +413,7 @@ function copyPythonSnippet() {{
   const conselhoVal = document.getElementById("conselhoRegexInput").value.trim();
   const negVal = document.getElementById("negRegexInput").value.trim();
 
-  const fullLlm = strictAi ? (llmVal ? `${{llmVal}}|(?-i:\\bAI\\b)` : `(?-i:\\bAI\\b)`) : llmVal;
+  const fullLlm = strictAi ? (llmVal ? `${{llmVal}}|(?-i:\\\\bAI\\\\b)` : `(?-i:\\\\bAI\\\\b)`) : llmVal;
   const snippet = [
     `LLM = re.compile(r"${{fullLlm}}", re.I)`,
     `BIZ = re.compile(r"${{bizVal}}", re.I)`,
