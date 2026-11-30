@@ -271,7 +271,7 @@ html_template = f"""<!DOCTYPE html>
       </div>
 
       <div class="filter-inline">
-        <label><input type="checkbox" id="strictAiCheck" onchange="onFilterInput()"> Incluir <code>\bAI\b</code> (maiúsculo estrito)</label>
+        <label><input type="checkbox" id="strictAiCheck" onchange="onFilterInput()"> Incluir <code>\\bAI\\b</code> (maiúsculo estrito)</label>
         <label><input type="checkbox" id="highlightCheck" onchange="render()"> Destacar palavras no texto</label>
         <label>Mín. caracteres: <input type="number" id="minCharsInput" min="0" step="50" style="width:80px; min-height:32px; padding:4px 8px;" oninput="onFilterInput()"></label>
       </div>
@@ -354,7 +354,7 @@ function compileFilters() {{
 
   try {{
     const llmRe = llmRaw ? new RegExp(llmRaw, "i") : null;
-    const aiRe = strictAi ? /\bAI\b/ : null;
+    const aiRe = strictAi ? /\\bAI\\b/ : null;
     const bizRe = bizRaw ? new RegExp(bizRaw, "i") : null;
     const negRe = negRaw ? new RegExp(negRaw, "i") : null;
 
@@ -492,7 +492,7 @@ function highlightText(rawText) {{
   try {{
     const llmParts = [];
     if (llmRaw) llmParts.push(llmRaw);
-    if (strictAi) llmParts.push(String.raw`\bAI\b`);
+    if (strictAi) llmParts.push("\\\\bAI\\\\b");
     if (llmParts.length) {{
       const reLlmGlobal = new RegExp(`(${{llmParts.join("|")}})`, "gi");
       safe = safe.replace(reLlmGlobal, (m) => {{
