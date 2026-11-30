@@ -434,29 +434,34 @@ function highlightText(rawText) {
   const llmRaw = document.getElementById("llmRegexInput").value.trim();
   const strictAi = document.getElementById("strictAiCheck").checked;
   const bizRaw = document.getElementById("bizRegexInput").value.trim();
-  const conselhoRaw = document.getElementById("conselhoRegexInput").value.trim();
+  const conselhoRaw = document.getElementById("conselhoRegexInput")?.value.trim();
 
   try {
-    const llmParts = [];
-    if (llmRaw) llmParts.push(llmRaw);
-    if (strictAi) llmParts.push("\\bAI\\b");
-    if (llmParts.length) {
-      const reLlmGlobal = new RegExp(`(${llmParts.join("|")})`, "gi");
-      safe = safe.replace(reLlmGlobal, (m) => {
-        if (!llmRaw && strictAi && m !== "AI") return m;
-        return `<mark class="hl-llm">${m}</mark>`;
-      });
-    }
-    if (bizRaw) {
-      const reBizGlobal = new RegExp(`(${bizRaw})`, "gi");
-      safe = safe.replace(reBizGlobal, `<mark class="hl-biz">$1</mark>`);
-    }
-    if (conselhoRaw) {
-        const reConselhoGlobal = new RegExp(`(${conselhoRaw})`, "gi");
-        safe = safe.replace(reConselhoGlobal, `<mark class="hl-conselho">$1</mark>`);
-    }
+    const parts = [];
+    const llmSub = [];
+    if (llmRaw) llmSub.push(llmRaw);
+    if (strictAi) llmSub.push("\\bAI\\b");
+
+    if (llmSub.length) parts.push(`(?<llm>${llmSub.join("|")})`);
+    if (conselhoRaw) parts.push(`(?<conselho>${conselhoRaw})`);
+    if (bizRaw) parts.push(`(?<biz>${bizRaw})`);
+
+    if (!parts.length) return safe;
+
+    const combinedRe = new RegExp(parts.join("|"), "gi");
+    safe = safe.replace(combinedRe, (...args) => {
+      const match = args[0];
+      const groups = args[args.length - 1] || {};
+      if (groups.llm) {
+        if (!llmRaw && strictAi && match !== "AI") return match;
+        return `<mark class="hl-llm">${match}</mark>`;
+      }
+      if (groups.conselho) return `<mark class="hl-conselho">${match}</mark>`;
+      if (groups.biz) return `<mark class="hl-biz">${match}</mark>`;
+      return match;
+    });
   } catch (e) {
-    // ignora falha de highlight se regex estiver incompleta durante digitação
+    // ignora falha enquanto digita regex incompleta
   }
   return safe;
 }
