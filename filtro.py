@@ -81,7 +81,7 @@ CONSELHO = re.compile(
     re.I
 )
 
-NEG = re.compile(r"\bour ai\b|\b(?:ai|chat\s?gpt|gpt|claude|gemini|llm)[\s-]+(?:saas|powered|tools?|apps?|platforms?|startups?|company|Softwares?|system|expert|products?|newsletter|driven|solutions?)\b|\bTTS[\s-]+ai\b|\bsell(?:ing)?[\s-]+ai[\s-]+generated\b", re.I)
+NEG = re.compile(r"\bour ai\b|\b(?:ai|chat\s?gpt|gpt|claude|gemini|llm)[\s-]+(?:saas|powered|tools?|apps?|platforms?|startups?|company|Softwares?|system|expert|products?|newsletter|driven|solutions?)\b|\bTTS[\s-]+ai\b|\bsell(?:ing)?[\s-]+ai[\s-]+generated\b|coding", re.I)
 
 
 if os.path.exists(STATE_FILE):
