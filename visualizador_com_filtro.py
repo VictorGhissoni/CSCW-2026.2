@@ -20,7 +20,7 @@ DEFAULT_CONSELHO_PATTERN = (
     r".{0,40}\b(?:chat\s?gpt|gpt|claude|gemini|llm|ai)\b"
     r"|\b(?:advice|advisor|adviser|mentor|co-?founder|consultant|sounding board|second opinion|brainstorm(?:ing)?|feedback|validat(?:e|ing|ion)|roleplay|persona)\b"
 )
-DEFAULT_NEG_PATTERN = r"\bour ai\b|\b(?:ai|chat\s?gpt|gpt|claude|gemini|llm)[\s-]+(?:saas|powered|tools?|apps?|platforms?|startups?|company|Softwares?|system|expert|products?|newsletter|driven|solutions?)\b|\bTTS[\s-]+ai\b|\bsell(?:ing)?[\s-]+ai[\s-]+generated\b"
+DEFAULT_NEG_PATTERN = r"\bour ai\b|\b(?:ai|chat\s?gpt|gpt|claude|gemini|llm)[\s-]+(?:saas|powered|tools?|apps?|platforms?|startups?|company|Softwares?|system|expert|products?|newsletter|driven|solutions?)\b|\bTTS[\s-]+ai\b|\bsell(?:ing)?[\s-]+ai[\s-]+generated\b|coding"
 DEFAULT_MIN_CHARS = 300
 
 records = []
@@ -142,6 +142,7 @@ html_template = f"""<!DOCTYPE html>
   }}
 
   mark.hl-llm {{ background: #dbeafe; color: #1e3a8a; padding: 0 2px; border-radius: 3px; font-weight: 600; }}
+  mark.hl-conselho {{ background: #dcfce7; color: #166534; padding: 0 2px; border-radius: 3px; font-weight: 600; }}
   mark.hl-biz {{ background: #fef3c7; color: #92400e; padding: 0 2px; border-radius: 3px; font-weight: 600; }}
 
   .card {{
@@ -268,6 +269,14 @@ html_template = f"""<!DOCTYPE html>
         <input type="text" id="bizRegexInput" oninput="onFilterInput()">
       </div>
 
+      <div class="filter-group">
+        <label>
+          <span>3. Regex CONSELHO — Incluir (case-insensitive)</span>
+          <span style="font-weight:400; color:#6b7280;">Deixe vazio para desativar</span>
+        </label>
+        <input type="text" id="conselhoRegexInput" oninput="onFilterInput()">
+      </div>
+
       <div class="filter-group neg">
         <label>
           <span>3. Regex NEGATIVA — Excluir posts que contenham (case-insensitive)</span>
@@ -332,6 +341,7 @@ if (!SUPPORTS_FS_API) {{
 // Preenche inputs de filtro com estado salvo ou padrão do filtro.py
 document.getElementById("llmRegexInput").value = savedFilters.llm ?? DEFAULT_FILTERS.llm;
 document.getElementById("bizRegexInput").value = savedFilters.biz ?? DEFAULT_FILTERS.biz;
+document.getElementById("conselhoRegexInput").value = savedFilters.conselho ?? DEFAULT_FILTERS.conselho;
 document.getElementById("negRegexInput").value = savedFilters.neg ?? DEFAULT_FILTERS.neg;
 document.getElementById("strictAiCheck").checked = savedFilters.strictAi ?? DEFAULT_FILTERS.strictAi;
 document.getElementById("highlightCheck").checked = savedFilters.highlight ?? DEFAULT_FILTERS.highlight;
@@ -353,6 +363,7 @@ function toggleFilterPanel() {{
 function compileFilters() {{
   const llmRaw = document.getElementById("llmRegexInput").value.trim();
   const bizRaw = document.getElementById("bizRegexInput").value.trim();
+  const conselhoRaw = document.getElementById("conselhoRegexInput").value.trim();
   const negRaw = document.getElementById("negRegexInput").value.trim();
   const strictAi = document.getElementById("strictAiCheck").checked;
   const minChars = Math.max(0, parseInt(document.getElementById("minCharsInput").value || "0", 10));
@@ -362,10 +373,11 @@ function compileFilters() {{
     const llmRe = llmRaw ? new RegExp(llmRaw, "i") : null;
     const aiRe = strictAi ? /\\bAI\\b/ : null;
     const bizRe = bizRaw ? new RegExp(bizRaw, "i") : null;
+    const conselhoRe = conselhoRaw ? new RegExp(conselhoRaw, "i") : null;
     const negRe = negRaw ? new RegExp(negRaw, "i") : null;
 
     errBox.style.display = "none";
-    activeRegex = {{ llm: llmRe, ai: aiRe, biz: bizRe, neg: negRe, minChars }};
+    activeRegex = {{ llm: llmRe, ai: aiRe, biz: bizRe, conselho: conselhoRe, neg: negRe, minChars }};
     return true;
   }} catch (e) {{
     errBox.textContent = "Erro na expressão regular: " + e.message;
@@ -378,6 +390,7 @@ function onFilterInput() {{
   savedFilters = {{
     llm: document.getElementById("llmRegexInput").value,
     biz: document.getElementById("bizRegexInput").value,
+    conselho: document.getElementById("conselhoRegexInput").value,
     neg: document.getElementById("negRegexInput").value,
     strictAi: document.getElementById("strictAiCheck").checked,
     highlight: document.getElementById("highlightCheck").checked,
@@ -391,6 +404,7 @@ function resetFilters() {{
   localStorage.removeItem("reddit_realtime_filters");
   document.getElementById("llmRegexInput").value = DEFAULT_FILTERS.llm;
   document.getElementById("bizRegexInput").value = DEFAULT_FILTERS.biz;
+  document.getElementById("conselhoRegexInput").value = DEFAULT_FILTERS.conselho;
   document.getElementById("negRegexInput").value = DEFAULT_FILTERS.neg;
   document.getElementById("strictAiCheck").checked = DEFAULT_FILTERS.strictAi;
   document.getElementById("highlightCheck").checked = DEFAULT_FILTERS.highlight;
@@ -402,12 +416,14 @@ function copyPythonSnippet() {{
   const llmVal = document.getElementById("llmRegexInput").value.trim();
   const strictAi = document.getElementById("strictAiCheck").checked;
   const bizVal = document.getElementById("bizRegexInput").value.trim();
+  const conselhoVal = document.getElementById("conselhoRegexInput").value.trim();
   const negVal = document.getElementById("negRegexInput").value.trim();
 
   const fullLlm = strictAi ? (llmVal ? `${{llmVal}}|(?-i:\\bAI\\b)` : `(?-i:\\bAI\\b)`) : llmVal;
   const snippet = [
     `LLM = re.compile(r"${{fullLlm}}", re.I)`,
     `BIZ = re.compile(r"${{bizVal}}", re.I)`,
+    conselhoVal ? `CONSELHO = re.compile(r"${{conselhoVal}}", re.I)` : `CONSELHO = re.compile(r"")`,
     negVal ? `NEG = re.compile(r"${{negVal}}", re.I)` : `NEG = re.compile(r"(?!x)x")  # vazio`
   ].join("\\n");
 
@@ -452,7 +468,7 @@ function applyFilter() {{
 
   const subVal = document.getElementById("subFilter").value;
   const statusVal = document.getElementById("statusFilter").value;
-  const {{ llm, ai, biz, neg, minChars }} = activeRegex;
+  const {{ llm, ai, biz, conselho, neg, minChars }} = activeRegex;
 
   let barradosNeg = 0;
 
@@ -463,7 +479,8 @@ function applyFilter() {{
 
     const matchLlm = (!llm && !ai) || (llm && llm.test(fullText)) || (ai && ai.test(fullText));
     const matchBiz = !biz || biz.test(fullText);
-    if (!matchLlm || !matchBiz) return false;
+    const matchConselho = !conselho || conselho.test(fullText);
+    if (!matchLlm || !matchBiz || !matchConselho) return false;
 
     if (neg && neg.test(fullText)) {{
       barradosNeg++;
@@ -494,6 +511,7 @@ function highlightText(rawText) {{
   const llmRaw = document.getElementById("llmRegexInput").value.trim();
   const strictAi = document.getElementById("strictAiCheck").checked;
   const bizRaw = document.getElementById("bizRegexInput").value.trim();
+  const conselhoRaw = document.getElementById("conselhoRegexInput").value.trim();
 
   try {{
     const llmParts = [];
@@ -509,6 +527,10 @@ function highlightText(rawText) {{
     if (bizRaw) {{
       const reBizGlobal = new RegExp(`(${{bizRaw}})`, "gi");
       safe = safe.replace(reBizGlobal, `<mark class="hl-biz">$1</mark>`);
+    }}
+    if (conselhoRaw) {{
+        const reConselhoGlobal = new RegExp(`(${{conselhoRaw}})`, "gi");
+        safe = safe.replace(reConselhoGlobal, `<mark class="hl-conselho">$1</mark>`);
     }}
   }} catch (e) {{
     // ignora falha de highlight se regex estiver incompleta durante digitação
