@@ -137,3 +137,83 @@ smallbusiness        566
 Business_Ideas       195
 empreendedorismo      18
 Name: count, dtype: int64
+Nenhum post novo desde a última execução.
+Nenhum post novo desde a última execução.
+Business_Ideas.jsonl: lidos +21055 novos posts brutos (offset: 75,155,008 bytes)
+ChatGPT.jsonl: lidos +304823 novos posts brutos (offset: 1,340,406,913 bytes)
+Entrepreneur.jsonl: lidos +151442 novos posts brutos (offset: 520,157,602 bytes)
+empreendedorismo.jsonl: lidos +3493 novos posts brutos (offset: 13,167,206 bytes)
+smallbusiness.jsonl: lidos +92669 novos posts brutos (offset: 315,042,606 bytes)
+startups.jsonl: lidos +57737 novos posts brutos (offset: 183,698,365 bytes)
+======================================================================
+[LOG DE FILTRAGEM - CRITÉRIOS E KEYWORDS APLICADOS]
+1. Escopo textual      : Concatenação de 'title' + 'selftext' (normalizados sem quebras de linha)
+2. Limpeza estrutural  : Exclusão de selftext vazio, '[removed]', '[deleted]', author == 'AutoModerator' e len(texto) < 300 chars
+3. Lógica booleana     : (>= 1 termo LLM) AND (>= 1 termo BIZ) AND (>= 1 termo CONSELHO) AND (0 termos NEGATIVOS)
+4. Regex LLM (case-ins., exceto 'AI' estrito):
+   Padrão : chat\s?gpt|\bgpt|openai|claude|gemini|\bllm|(?-i:\bAI\b)
+   Termos : chat\s?gpt, \bgpt, openai, claude, gemini, \bllm, (?-i:\bAI\b)
+5. Regex BIZ (case-insensitive):
+   Padrão : my business|small business|solo\s?founder|solopreneur|side hustle|bootstrapp|startup|start-up||early[\s-]stage|business idea|business plan|entrepreneur|pricing|empreend|negócio|go-to-market|market research|competitor
+   Termos : my business, small business, solo\s?founder, solopreneur, side hustle, bootstrapp, startup, start-up, , early[\s-]stage, business idea, business plan, entrepreneur, pricing, empreend, negócio, go-to-market, market research, competitor
+5. Regex CONSELHO (case-insensitive):
+   Padrão : \b(?:ask(?:ed|ing)?|prompt(?:ed|ing)?|use[ds]?|using|consult(?:ed|ing)?|talk(?:ed|ing)?\s+to|chat(?:ted|ting)?\s+with).{0,40}\b(?:chat\s?gpt|gpt|claude|gemini|llm|ai)\b|\b(?:advice|advisor|adviser|mentor|co-?founder|consultant|sounding board|second opinion|brainstorm(?:ing)?|feedback|validat(?:e|ing|ion))\b
+   Termos : \b(?:ask(?:ed, ing)?, prompt(?:ed, ing)?, use[ds]?, using, consult(?:ed, ing)?, talk(?:ed, ing)?\s+to, chat(?:ted, ting)?\s+with).{0,40}\b(?:chat\s?gpt, gpt, claude, gemini, llm, ai)\b, \b(?:advice, advisor, adviser, mentor, co-?founder, consultant, sounding board, second opinion, brainstorm(?:ing)?, feedback, validat(?:e, ing, ion))\b
+6. Regex NEGATIVO (case-insensitive):
+   Padrão : \bai[\s-]+(?:saas|powered|tools?|apps?|platforms?|startups?)\b
+   Termos : \bai[\s-]+(?:saas, powered, tools?, apps?, platforms?, startups?)\b
+7. Funil desta rodada  : 631219 brutos -> 28016 aprovados (barrados pelo filtro negativo: 2885)
+   Top matches LLM     : {'chatgpt': 54635, 'ai': 40223, 'gpt': 22496, 'openai': 8262, 'chat gpt': 3995, 'llm': 3413, 'claude': 1757, 'gemini': 1258}
+   Top matches BIZ     : {'': 44602753, 'startup': 2360, 'entrepreneur': 1236, 'small business': 609, 'competitor': 561, 'pricing': 453, 'my business': 434, 'business idea': 312}
+   Top matches CONSELHO     : {'feedback': 5709, 'advice': 4113, 'using chatgpt': 3638, 'use chatgpt': 2596, 'asked chatgpt': 2231, 'using ai': 1327, 'ask chatgpt': 1004, 'used chatgpt': 876}
+======================================================================
+
+Novos candidatos adicionados nesta rodada: 28016
+Total acumulado em candidatos.csv: 28016
+subreddit
+ChatGPT             23882
+Entrepreneur         2155
+startups              894
+smallbusiness         790
+Business_Ideas        287
+empreendedorismo        8
+Name: count, dtype: int64
+Business_Ideas.jsonl: lidos +21055 novos posts brutos (offset: 75,155,008 bytes)
+ChatGPT.jsonl: lidos +304823 novos posts brutos (offset: 1,340,406,913 bytes)
+Entrepreneur.jsonl: lidos +151442 novos posts brutos (offset: 520,157,602 bytes)
+empreendedorismo.jsonl: lidos +3493 novos posts brutos (offset: 13,167,206 bytes)
+smallbusiness.jsonl: lidos +92669 novos posts brutos (offset: 315,042,606 bytes)
+startups.jsonl: lidos +57737 novos posts brutos (offset: 183,698,365 bytes)
+======================================================================
+[LOG DE FILTRAGEM - CRITÉRIOS E KEYWORDS APLICADOS]
+1. Escopo textual      : Concatenação de 'title' + 'selftext' (normalizados sem quebras de linha)
+2. Limpeza estrutural  : Exclusão de selftext vazio, '[removed]', '[deleted]', author == 'AutoModerator' e len(texto) < 300 chars
+3. Lógica booleana     : (>= 1 termo LLM) AND (>= 1 termo BIZ) AND (>= 1 termo CONSELHO) AND (0 termos NEGATIVOS)
+4. Regex LLM (case-ins., exceto 'AI' estrito):
+   Padrão : chat\s?gpt|\bgpt|openai|claude|gemini|\bllm|(?-i:\bAI\b)
+   Termos : chat\s?gpt, \bgpt, openai, claude, gemini, \bllm, (?-i:\bAI\b)
+5. Regex BIZ (case-insensitive):
+   Padrão : business plan|startup|start-up|entrepreneur|my business|side hustle|go-to-market|market research|competitor|empreend|negócio
+   Termos : business plan, startup, start-up, entrepreneur, my business, side hustle, go-to-market, market research, competitor, empreend, negócio
+5. Regex CONSELHO (case-insensitive):
+   Padrão : \b(?:ask(?:ed|ing)?|prompt(?:ed|ing)?|use[ds]?|using|consult(?:ed|ing)?|talk(?:ed|ing)?\s+to|chat(?:ted|ting)?\s+with).{0,40}\b(?:chat\s?gpt|gpt|claude|gemini|llm|ai)\b|\b(?:advice|advisor|adviser|mentor|co-?founder|consultant|sounding board|second opinion|brainstorm(?:ing)?|feedback|validat(?:e|ing|ion))\b
+   Termos : \b(?:ask(?:ed, ing)?, prompt(?:ed, ing)?, use[ds]?, using, consult(?:ed, ing)?, talk(?:ed, ing)?\s+to, chat(?:ted, ting)?\s+with).{0,40}\b(?:chat\s?gpt, gpt, claude, gemini, llm, ai)\b, \b(?:advice, advisor, adviser, mentor, co-?founder, consultant, sounding board, second opinion, brainstorm(?:ing)?, feedback, validat(?:e, ing, ion))\b
+6. Regex NEGATIVO (case-insensitive):
+   Padrão : \bour ai\b|\b(?:ai|chat\s?gpt|gpt|claude|gemini|llm)[\s-]+(?:saas|powered|tools?|apps?|platforms?|startups?|company|Softwares?|system|expert|products?|newsletter|driven|solutions?)\b|\bTTS[\s-]+ai\b|\bsell(?:ing)?[\s-]+ai[\s-]+generated\b
+   Termos : \bour ai\b, \b(?:ai, chat\s?gpt, gpt, claude, gemini, llm)[\s-]+(?:saas, powered, tools?, apps?, platforms?, startups?, company, Softwares?, system, expert, products?, newsletter, driven, solutions?)\b, \bTTS[\s-]+ai\b, \bsell(?:ing)?[\s-]+ai[\s-]+generated\b
+7. Funil desta rodada  : 631219 brutos -> 2013 aprovados (barrados pelo filtro negativo: 1242)
+   Top matches LLM     : {'ai': 3742, 'chatgpt': 2139, 'gpt': 932, 'openai': 604, 'llm': 281, 'claude': 153, 'chat gpt': 129, 'gemini': 122}
+   Top matches BIZ     : {'startup': 2041, 'entrepreneur': 1070, 'competitor': 489, 'my business': 422, 'market research': 146, 'business plan': 125, 'side hustle': 119, 'start-up': 62}
+   Top matches CONSELHO     : {'feedback': 968, 'advice': 753, 'co-founder': 331, 'using ai': 177, 'validate': 134, 'validation': 130, 'use ai': 128, 'using chatgpt': 119}
+======================================================================
+
+Novos candidatos adicionados nesta rodada: 2013
+Total acumulado em candidatos.csv: 2013
+subreddit
+Entrepreneur        816
+ChatGPT             502
+startups            433
+smallbusiness       188
+Business_Ideas       68
+empreendedorismo      6
+Name: count, dtype: int64
