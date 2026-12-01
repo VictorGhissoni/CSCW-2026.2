@@ -1,0 +1,9 @@
+Concluído r/Business_Ideas: 21055 posts em 829.7s (212 requests, média 1.69s/req).
+Concluído r/ChatGPT: 304823 posts em 11285.8s (3050 requests, média 1.83s/req).
+Concluído r/Entrepreneur: 151442 posts em 5557.4s (1516 requests, média 1.76s/req).
+Concluído r/empreendedorismo: 3493 posts em 128.3s (36 requests, média 1.77s/req).
+Concluído r/smallbusiness: 92669 posts em 3839.7s (848 requests, média 2.02s/req).
+Concluído r/startups: 57737 posts em 1535.2s (401 requests, média 1.74s/req).
+
+Tempo total: 6h26m
+
