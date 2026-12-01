@@ -12,7 +12,7 @@ from regras_filtro import (
 
 # Lê para_codificar.csv se existir, senão usa candidatos.csv
 CSV_PATH = (
-    "para_codificar.csv" if os.path.exists("para_codificar.csv") else "candidatos.csv"
+    "triagem_consolidada.csv" if os.path.exists("triagem_consolidada.csv") else "candidatos.csv"
 )
 df = pd.read_csv(CSV_PATH).fillna("")
 
@@ -239,6 +239,7 @@ html_template = f"""<!DOCTYPE html>
       <button id="btnChooseCsv" onclick="chooseCsvFile()">Vincular CSV</button>
       <button class="primary" onclick="saveCsv({{ manual: true }})">Salvar / Baixar CSV</button>
       <button onclick="document.getElementById('importCsvInput').click()" title="Carregar progresso de um CSV salvo">Importar CSV</button>
+      <button onclick="clearLocalCache()" title="Apagar cache do navegador e recarregar dados do CSV consolidado">Limpar cache local</button>
       <input type="file" id="importCsvInput" accept=".csv" style="display:none" onchange="importCsvFile(event)">
       <span id="saveStatus" class="status-msg">Sem alterações</span>
     </div>
@@ -320,8 +321,13 @@ let filtered = [...ALL_POSTS];
 let current = 0;
 let activeRegex = {{ llm: null, biz: null, neg: null }};
 
-let tags = JSON.parse(localStorage.getItem("reddit_triage_tags") || "null") || {initial_tags_json};
-let notes = JSON.parse(localStorage.getItem("reddit_triage_notes") || "null") || {initial_notes_json};
+const csvTags = {initial_tags_json};
+const csvNotes = {initial_notes_json};
+const localTags = JSON.parse(localStorage.getItem("reddit_triage_tags") || "{{}}");
+const localNotes = JSON.parse(localStorage.getItem("reddit_triage_notes") || "{{}}");
+
+let tags = {{ ...localTags, ...csvTags }};
+let notes = {{ ...localNotes, ...csvNotes }};
 let savedFilters = JSON.parse(localStorage.getItem("reddit_realtime_filters") || "null") || {{ ...DEFAULT_FILTERS }};
 let lastSavedCsvContent = localStorage.getItem("reddit_triage_last_saved_csv") || null;
 let csvFileHandle = null;
@@ -542,19 +548,21 @@ function escapeCsv(val) {{
 }}
 
 function buildCsvContent() {{
-  let csv = "id,subreddit,status,comentario,title\\n";
+  const headers = ["id", "subreddit", "created_date", "score", "num_comments", "title", "selftext", "url", "status", "comentario"];
+  let csv = headers.join(",") + "\\n";
   ALL_POSTS.forEach(p => {{
-    const st = (tags[p.id] || "").trim();
-    const note = notes[p.id] || "";
-    if (st || note.trim()) {{
-      csv += [
-        escapeCsv(p.id),
-        escapeCsv(p.subreddit),
-        escapeCsv(st),
-        escapeCsv(note),
-        escapeCsv(p.title)
-      ].join(",") + "\\n";
-    }}
+    csv += [
+      escapeCsv(p.id),
+      escapeCsv(p.subreddit),
+      escapeCsv(p.date),
+      escapeCsv(p.score),
+      escapeCsv(p.num_comments),
+      escapeCsv(p.title),
+      escapeCsv(p.selftext),
+      escapeCsv(p.url),
+      escapeCsv((tags[p.id] || "").trim()),
+      escapeCsv(notes[p.id] || "")
+    ].join(",") + "\\n";
   }});
   return csv;
 }}
@@ -584,6 +592,14 @@ function persistLocal() {{
   localStorage.setItem("reddit_triage_tags", JSON.stringify(tags));
   localStorage.setItem("reddit_triage_notes", JSON.stringify(notes));
   syncDirtyState();
+}}
+
+function clearLocalCache() {{
+  if (!confirm("Isso vai apagar o cache salvo no navegador e carregar apenas o que está no CSV embutido. Continuar?")) return;
+  localStorage.removeItem("reddit_triage_tags");
+  localStorage.removeItem("reddit_triage_notes");
+  localStorage.removeItem("reddit_triage_last_saved_csv");
+  location.reload();
 }}
 
 function setTag(status) {{
@@ -748,16 +764,37 @@ function importCsvFile(event) {{
       return;
     }}
     let count = 0;
+    let conflicts = 0;
     for (let i = 1; i < rows.length; i++) {{
       const r = rows[i];
       const id = (r[idIdx] || "").trim();
       if (!id) continue;
-      if (stIdx !== -1 && r[stIdx] && r[stIdx].trim()) {{ tags[id] = r[stIdx].trim(); count++; }}
-      if (comIdx !== -1 && r[comIdx] && r[comIdx].trim()) {{ notes[id] = r[comIdx]; }}
+
+      const incomingSt = stIdx !== -1 ? (r[stIdx] || "").trim().toLowerCase() : "";
+      const incomingNote = comIdx !== -1 ? (r[comIdx] || "").trim() : "";
+
+      if (incomingSt) {{
+        if (!tags[id]) {{
+          tags[id] = incomingSt;
+        }} else if (tags[id] !== incomingSt) {{
+          const prevSt = tags[id];
+          tags[id] = "revisar";
+          conflicts++;
+          const tagWarn = `[DIVERGÊNCIA: ${{prevSt}} vs ${{incomingSt}}]`;
+          if (!(notes[id] || "").includes(tagWarn)) {{
+            notes[id] = `${{tagWarn}} ${{notes[id] || ""}}`.trim();
+          }}
+        }}
+        count++;
+      }}
+
+      if (incomingNote && !(notes[id] || "").includes(incomingNote)) {{
+        notes[id] = notes[id] ? `${{notes[id]}} || ${{incomingNote}}` : incomingNote;
+      }}
     }}
     persistLocal();
     applyFilter();
-    setStatusMessage(`Importados ${{count}} registros de ${{file.name}}`, "#155724");
+    setStatusMessage(`Importados ${{count}} registros (${{conflicts}} divergências marcadas como revisar)`, "#155724");
   }};
   reader.readAsText(file, "UTF-8");
   event.target.value = "";

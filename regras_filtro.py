@@ -42,10 +42,12 @@ DEFAULT_CONSELHO_PATTERN = "|".join([
 DEFAULT_NEG_PATTERN = "|".join([
     # 1. Autopromoção, produtos e wrappers de IA
     r"\bour ai\b",
-    r"\b(?:ai|chat\s?gpt|gpt|claude|gemini|llm)[\s-]+(?:saas|powered|tools?|apps?|platforms?|startups?|compan(?:y|ies)|softwares?|systems?|experts?|products?|newsletters?|driven|solutions?|chatbots?|coach(?:ing|es)?|companions?)\b",
+    r"\b(?:ai|chat\s?gpt|gpt|claude|gemini|llm)[\s-]+(?:saas|enabled?|based|powered|tools?|apps?|platforms?|startups?|compan(?:y|ies)|softwares?|systems?|experts?|products?|newsletters?|driven|solutions?|chatbots?|coach(?:ing|es)?|companions?)\b",
     r"\bmicro[\s-]?saas\b",
     r"\bTTS[\s-]+ai\b",
     r"\bsell(?:ing)?[\s-]+ai[\s-]+generated\b",
+    r"\b(?:ask|dm|pm|message)\s+me\s+(?:for\s+(?:the\s+)?link|via\s+(?:pm|dm)|if\s+(?:you(?:'re| are)\s+)?interested)\b",
+    r"\b(?:i|we)(?:'ve| have)?\s+(?:created|built|developed|launched|made)\s+(?:[\w-]+\s+)?(?:ai|tool|app|platform|saas|product|software|bot|chatbot|site|website|service)\b",
 
     # 2. Recrutamento, busca de sócios humanos e currículo
     r"\b(?:seeking|looking for|need(?:ing)?|hiring|searching for|recruiting|in search of)\b.{0,50}\b(?:co-?founder|developer|dev|programmer|engineer|cto|partner|advisor|adviser|mentor|consultant)\b",
@@ -61,6 +63,7 @@ DEFAULT_NEG_PATTERN = "|".join([
     r"\b(?:do you guys|would you be willing|would you mind taking a look|would you be interested in|curious to hear your thoughts)\b",
     r"\b(?:came up with the idea of|idea of creating)\b",
     r"\b(?:write a reddit post|new chat\s+model)\b",
+    r"\bwould you buy\b",
 ])
 
 DEFAULT_MIN_CHARS = 300
