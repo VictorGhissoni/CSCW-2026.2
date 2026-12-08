@@ -4,6 +4,7 @@
 .venv/
 __pycache__/
 cache_comentarios/
+raw/
 raw/Entrepreneur.jsonl
 raw/smallbusiness.jsonl
 raw/startups.jsonl
